@@ -20,7 +20,10 @@ copy .env.example .env
 
 ```powershell
 flask --app app init-db
+flask --app app seed-demo
 ```
+
+The seeder adds the original Goa, Manali and Jaipur examples plus three starter packages only when those tables are empty. You can later edit or remove them from the admin panel.
 
 6. Create the first administrator (this is a private CLI command, not public registration):
 
