@@ -330,7 +330,7 @@ def create_app():
     def admin_delete_destination(item_id):
         item = db.session.get(Destination, item_id)
         if not item: return jsonify({"error": "Destination not found"}), 404
-        if Booking.query.filter_by(destination_id=item_id).first():
+        if Booking.query.filter_by(destination_id=item_id).first() or TourPackage.query.filter_by(destination_id=item_id).first():
             item.status = "Inactive"
         else:
             Favorite.query.filter_by(destination_id=item_id).delete()
