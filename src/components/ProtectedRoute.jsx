@@ -1,13 +1,8 @@
 import { Navigate, Outlet } from "react-router-dom";
+import { getUser } from "../services/api";
 
-function ProtectedRoute() {
-  const isAdminLoggedIn = localStorage.getItem("adminLogin");
-
-  if (!isAdminLoggedIn) {
-    return <Navigate to="/admin-login" replace />;
-  }
-
-  return <Outlet />;
+export default function ProtectedRoute(){
+ const user=getUser();
+ if(!user || user.role!=="admin")return <Navigate to="/admin-login" replace/>;
+ return <Outlet/>;
 }
-
-export default ProtectedRoute;
