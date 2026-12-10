@@ -1,56 +1,22 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import { api, saveSession } from "../services/api";
 
-function AdminLogin() {
-  const navigate = useNavigate();
-
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
-
-  const handleLogin = (e) => {
-    e.preventDefault();
-
-    if (email === "admin@travel.com" && password === "admin123") {
-      localStorage.setItem("adminLogin", "true");
-      navigate("/admin");
-    } else {
-      setError("Invalid email or password.");
-    }
-  };
-
-  return (
-    <div className="admin-login-page">
-      <form className="admin-login-box" onSubmit={handleLogin}>
-        <h1>Admin Login</h1>
-        <p>Sign in to access your dashboard.</p>
-
-        <label>Email Address</label>
-        <input
-          type="email"
-          placeholder="Enter admin email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          required
-        />
-
-        <label>Password</label>
-        <input
-          type="password"
-          placeholder="Enter password"
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-          required
-        />
-
-        {error && <p className="login-error">{error}</p>}
-
-        <button type="submit">Login to Dashboard</button>
-
-        <small>Demo: admin@travel.com / admin123</small>
-      </form>
-    </div>
-  );
+export default function AdminLogin() {
+ const [email,setEmail]=useState(""); const [password,setPassword]=useState("");
+ const [error,setError]=useState(""); const [busy,setBusy]=useState(false);
+ const navigate=useNavigate();
+ const handleLogin=async e=>{e.preventDefault();setError("");setBusy(true);
+  try{const result=await api("/auth/login",{method:"POST",body:JSON.stringify({email,password})});
+   if(result.user.role!=="admin")throw new Error("This account does not have administrator access.");
+   saveSession(result);navigate("/admin");
+  }catch(err){setError(err.message);}finally{setBusy(false);}
+ };
+ return <div className="admin-login-page"><form className="admin-login-box" onSubmit={handleLogin}>
+  <h1>Administrator Login</h1><p>Sign in with your administrator account.</p>
+  <label>Email Address</label><input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="Admin email"/>
+  <label>Password</label><input type="password" required value={password} onChange={e=>setPassword(e.target.value)} placeholder="Password"/>
+  {error&&<p className="login-error" role="alert">{error}</p>}
+  <button type="submit" disabled={busy}>{busy?"Signing in...":"Login to Dashboard"}</button>
+ </form></div>;
 }
-
-export default AdminLogin;
