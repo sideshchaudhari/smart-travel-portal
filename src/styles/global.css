@@ -1292,3 +1292,19 @@ a {
   .auth-form-panel { padding: 32px 22px; }
   .auth-form-content h2 { font-size: 26px; }
 }
+
+
+/* PROFESSIONAL CUSTOMER REGISTRATION PAGE */
+.register-visual {
+  background: linear-gradient(160deg, rgba(7, 45, 54, .74), rgba(8, 70, 79, .68)), url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200") center/cover;
+}
+.register-shell { min-height: 690px; }
+.register-form-panel { padding-top: 45px; padding-bottom: 45px; }
+.register-form-panel .auth-subtitle { margin-bottom: 22px; }
+.register-form .auth-form { gap: 8px; }
+.register-password-hint { margin-top: -3px; color: #91a0a6; font-size: 10px; }
+.register-form-panel .auth-switch { margin-top: 20px; }
+@media (max-width: 760px) {
+  .register-shell { min-height: 0; }
+  .register-form-panel { padding-top: 34px; padding-bottom: 34px; }
+}
