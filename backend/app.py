@@ -267,6 +267,16 @@ def create_app():
             "revenue": float(db.session.query(func.coalesce(func.sum(Booking.total_amount), 0))
                              .filter(Booking.status == "Confirmed").scalar())})
 
+    @app.get("/api/admin/destinations")
+    @admin_required
+    def admin_destinations():
+        return jsonify([destination_json(x) for x in Destination.query.order_by(Destination.id.desc()).all()])
+
+    @app.get("/api/admin/packages")
+    @admin_required
+    def admin_packages():
+        return jsonify([package_json(x) for x in TourPackage.query.order_by(TourPackage.id.desc()).all()])
+
     @app.get("/api/admin/users")
     @admin_required
     def admin_users():
@@ -381,6 +391,34 @@ def create_app():
             if not Category.query.filter_by(name=name).first(): db.session.add(Category(name=name))
         db.session.commit()
         click.echo("Database tables and starter categories are ready.")
+
+ 
+    @app.cli.command("seed-demo")
+    def seed_demo():
+        """Insert the original portal's starter destinations and packages if the tables are empty."""
+        if Destination.query.count() == 0:
+            starter = [
+                ("Goa", "India", "Beach", "Goa is famous for its beautiful beaches, nightlife and Portuguese architecture.", "https://images.unsplash.com/photo-1512343879784-a960bf40e7f2", 12000),
+                ("Manali", "India", "Mountain", "Manali is a beautiful hill station known for snow-covered mountains and adventure.", "https://images.unsplash.com/photo-1626621341517-bbf3d9990a23", 15000),
+                ("Jaipur", "India", "Heritage", "Jaipur is known as the Pink City and is famous for royal palaces and forts.", "https://images.unsplash.com/photo-1599661046827-dacff0c0f09a", 9000),
+            ]
+            for name, country, category_name, description, image_url, price in starter:
+                category = Category.query.filter_by(name=category_name).first()
+                db.session.add(Destination(name=name, country=country, category=category,
+                    description=description, image_url=image_url, price_from=price))
+            db.session.commit()
+        if TourPackage.query.count() == 0:
+            destinations_by_name = {d.name: d for d in Destination.query.all()}
+            for name, place, description, duration, price in [
+                ("Goa Holiday Package", "Goa", "Enjoy beaches and beautiful sunsets in Goa.", "4 Days", 9999),
+                ("Manali Adventure Package", "Manali", "Explore mountains and adventure activities.", "5 Days", 14999),
+                ("Jaipur Heritage Package", "Jaipur", "Explore forts, palaces and historical places.", "3 Days", 7999),
+            ]:
+                if place in destinations_by_name:
+                    db.session.add(TourPackage(name=name, destination=destinations_by_name[place],
+                        description=description, duration=duration, price=price))
+            db.session.commit()
+        click.echo("Starter destinations and packages are ready.")
 
     @app.cli.command("create-admin")
     @click.option("--name", prompt=True)
